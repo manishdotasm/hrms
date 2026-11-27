@@ -1,0 +1,64 @@
+name: frappe-hrms-local
+
+services:
+  mariadb:
+    image: mariadb:11.8
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --skip-character-set-client-handshake
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in docker/.env.local}
+    volumes:
+      - database:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  frappe:
+    image: frappe/bench@sha256:4ba6667ee53cfaaf8b138e6bccdd3f81ff8bccbe12a92ce5c517f8e15dcd68d9
+    command: bash /workspace/hrms/docker/start-local.sh
+    working_dir: /home/frappe/frappe-bench
+    environment:
+      SHELL: /bin/bash
+      DB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in docker/.env.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in docker/.env.local}
+      FRAPPE_BRANCH: develop
+      ERPNEXT_BRANCH: develop
+      SITE_NAME: hrms.localhost
+      NODE_OPTIONS: --max-old-space-size=1536
+      UV_NO_CACHE: "1"
+      UV_LINK_MODE: copy
+      PIP_NO_CACHE_DIR: "1"
+      YARN_CACHE_FOLDER: /tmp/yarn-cache/packages
+      CYPRESS_INSTALL_BINARY: "0"
+    volumes:
+      - ..:/workspace/hrms
+      - bench:/home/frappe/frappe-bench
+    tmpfs:
+      - /tmp/yarn-cache:size=3g,uid=1000,gid=1000,mode=0700
+    ports:
+      - 127.0.0.1:8000:8000
+      - 127.0.0.1:9000:9000
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  database:
+  bench:

@@ -75,6 +75,9 @@ It takes care of installation, setup, upgrades, monitoring, maintenance and supp
 
 
 ## Development setup
+
+For a persistent Docker environment that runs this checkout on localhost, see
+[Local setup](LOCAL_SETUP.md).
 ### Docker
 You need Docker, docker-compose and git setup on your machine. Refer [Docker documentation](https://docs.docker.com/). After that, run the following commands:
 ```

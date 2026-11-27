@@ -21,3 +21,7 @@ hrms/public/frontend
 hrms/www/hrms.html
 hrms/public/roster
 hrms/www/roster.html
+
+# Local Docker credentials and runtime data
+docker/.env.local
+*.local.log
